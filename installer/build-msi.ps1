@@ -26,9 +26,15 @@ if (Get-Command wix -ErrorAction SilentlyContinue) {
 }
 $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
 
-Write-Host "Building MSI (WiX $(wix --version))..."
+# The MSI version comes from BuildInfo.Version (the single source of truth). A fixed version here made
+# Windows report 0.1.0 for every release, so winget kept offering an update and MajorUpgrade never ran.
+$buildInfo = Get-Content (Join-Path $root "src/Deskhand.Core/BuildInfo.cs") -Raw
+if ($buildInfo -notmatch 'Version\s*=\s*"(\d+\.\d+\.\d+)"') { throw "Couldn't read Version from BuildInfo.cs" }
+$version = $Matches[1]
+
+Write-Host "Building MSI $version (WiX $(wix --version))..."
 $msi = Join-Path $out "Deskhand.msi"
-wix build (Join-Path $here "Deskhand.wxs") -arch x64 -d "StageDir=$stage" -o $msi
+wix build (Join-Path $here "Deskhand.wxs") -arch x64 -d "StageDir=$stage" -d "Version=$version" -o $msi
 # $ErrorActionPreference=Stop does NOT catch a native command's non-zero exit — check it, or a failed
 # wix build silently "succeeds" and the MSI goes missing (which is exactly what happened in CI).
 if ($LASTEXITCODE -ne 0) { throw "wix build failed (exit $LASTEXITCODE)" }

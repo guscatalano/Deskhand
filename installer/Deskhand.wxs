@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Deskhand MSI (WiX 5). Machine-wide install of the per-user apps (dashboard + MCP server).
-     Build:  wix build installer\Deskhand.wxs -arch x64 -d StageDir=<abs path to installer\stage> -o installer\out\Deskhand.msi
+     Build:  wix build installer\Deskhand.wxs -arch x64 -d StageDir=<abs path to installer\stage> -d Version=<x.y.z> -o installer\out\Deskhand.msi
+     (build-msi.ps1 passes Version from BuildInfo.cs, so Windows reports the real version and upgrades replace older installs.)
      The apps run AS THE LOGGED-IN USER (no SYSTEM); the MSI only lays down files + a Start-menu shortcut. -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Name="Deskhand"
            Manufacturer="Gus Catalano"
-           Version="0.1.0"
+           Version="$(var.Version)"
            UpgradeCode="7A3C2E10-9B4D-4F8A-A1C2-1A2B3C4D5E01"
            Scope="perMachine">
 
